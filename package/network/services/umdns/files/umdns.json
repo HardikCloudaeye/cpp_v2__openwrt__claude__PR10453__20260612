@@ -19,7 +19,6 @@
 				"fcntl",
 				"fcntl64",
 				"fstat",
-				"ftruncate",
 				"getdents64",
 				"getsockname",
 				"getrandom",
@@ -49,7 +48,6 @@
 				"statx",
 				"time",
 				"uname",
-				"unlinkat",
 				"write",
 				"writev"
 			],

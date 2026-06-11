@@ -13,11 +13,11 @@
 #include <linux/init.h>
 #include <linux/device.h>
 #include <linux/of.h>
-#include <linux/platform_device.h>
+#include <linux/of_platform.h>
 #include <linux/delay.h>
 #include <linux/skbuff.h>
+#include <linux/rtl8367.h>
 
-#include "rtl8367.h"
 #include "rtl8366_smi.h"
 
 #define RTL8367_RESET_DELAY	1000	/* msecs*/
@@ -1076,37 +1076,22 @@ static int rtl8367_led_blinkrate_set(struct rtl8366_smi *smi, unsigned int rate)
 	return 0;
 }
 
-static int rtl8367_extif_init_of(struct rtl8366_smi *smi,
+#ifdef CONFIG_OF
+static int rtl8367_extif_init_of(struct rtl8366_smi *smi, int id,
 				 const char *name)
 {
 	struct rtl8367_extif_config *cfg;
 	const __be32 *prop;
 	int size;
 	int err;
-	unsigned cpu_port;
-	unsigned id = UINT_MAX;
 
 	prop = of_get_property(smi->parent->of_node, name, &size);
-	if (!prop || (size != (10 * sizeof(*prop)))) {
-		dev_err(smi->parent, "%s property is not defined or invalid\n", name);
-		err = -EINVAL;
-		goto err_init;
-	}
+	if (!prop)
+		return rtl8367_extif_init(smi, id, NULL);
 
-	cpu_port = be32_to_cpup(prop++);
-	switch (cpu_port) {
-	case RTL8367_CPU_PORT_NUM - 1:
-	case RTL8367_CPU_PORT_NUM:
-		id = RTL8367_CPU_PORT_NUM - cpu_port;
-		if (smi->cpu_port == UINT_MAX) {
-			dev_info(smi->parent, "cpu_port:%u, assigned to extif%u\n", cpu_port, id);
-			smi->cpu_port = cpu_port;
-		}
-		break;
-	default:
-		dev_err(smi->parent, "wrong cpu_port %u in %s property\n", cpu_port, name);
-		err = -EINVAL;
-		goto err_init;
+	if (size != (9 * sizeof(*prop))) {
+		dev_err(smi->parent, "%s property is invalid\n", name);
+		return -EINVAL;
 	}
 
 	cfg = kzalloc(sizeof(struct rtl8367_extif_config), GFP_KERNEL);
@@ -1126,26 +1111,46 @@ static int rtl8367_extif_init_of(struct rtl8366_smi *smi,
 	err = rtl8367_extif_init(smi, id, cfg);
 	kfree(cfg);
 
-err_init:
-	if (id != 0) rtl8367_extif_init(smi, 0, NULL);
-	if (id != 1) rtl8367_extif_init(smi, 1, NULL);
-
 	return err;
 }
+#else
+static int rtl8367_extif_init_of(struct rtl8366_smi *smi, int id,
+				 const char *name)
+{
+	return -EINVAL;
+}
+#endif
 
 static int rtl8367_setup(struct rtl8366_smi *smi)
 {
+	struct rtl8367_platform_data *pdata;
 	int err;
 	int i;
+
+	pdata = smi->parent->platform_data;
 
 	err = rtl8367_init_regs(smi);
 	if (err)
 		return err;
 
 	/* initialize external interfaces */
-	err = rtl8367_extif_init_of(smi, "realtek,extif");
-	if (err)
-		return err;
+	if (smi->parent->of_node) {
+		err = rtl8367_extif_init_of(smi, 0, "realtek,extif0");
+		if (err)
+			return err;
+
+		err = rtl8367_extif_init_of(smi, 1, "realtek,extif1");
+		if (err)
+			return err;
+	} else {
+		err = rtl8367_extif_init(smi, 0, pdata->extif0_cfg);
+		if (err)
+			return err;
+
+		err = rtl8367_extif_init(smi, 1, pdata->extif1_cfg);
+		if (err)
+			return err;
+	}
 
 	/* set maximum packet length to 1536 bytes */
 	REG_RMW(smi, RTL8367_SWC0_REG, RTL8367_SWC0_MAX_LENGTH_MASK,
@@ -1636,7 +1641,7 @@ static int rtl8367_switch_init(struct rtl8366_smi *smi)
 	int err;
 
 	dev->name = "RTL8367";
-	dev->cpu_port = smi->cpu_port;
+	dev->cpu_port = RTL8367_CPU_PORT_NUM;
 	dev->ports = RTL8367_NUM_PORTS;
 	dev->vlans = RTL8367_NUM_VIDS;
 	dev->ops = &rtl8367_sw_ops;
@@ -1754,7 +1759,7 @@ static int rtl8367_probe(struct platform_device *pdev)
 	smi->cmd_read = 0xb9;
 	smi->cmd_write = 0xb8;
 	smi->ops = &rtl8367_smi_ops;
-	smi->cpu_port = UINT_MAX; /* not defined yet */
+	smi->cpu_port = RTL8367_CPU_PORT_NUM;
 	smi->num_ports = RTL8367_NUM_PORTS;
 	smi->num_vlan_mc = RTL8367_NUM_VLANS;
 	smi->mib_counters = rtl8367_mib_counters;
@@ -1780,7 +1785,7 @@ static int rtl8367_probe(struct platform_device *pdev)
 	return err;
 }
 
-static void rtl8367_remove(struct platform_device *pdev)
+static int rtl8367_remove(struct platform_device *pdev)
 {
 	struct rtl8366_smi *smi = platform_get_drvdata(pdev);
 
@@ -1790,6 +1795,8 @@ static void rtl8367_remove(struct platform_device *pdev)
 		rtl8366_smi_cleanup(smi);
 		kfree(smi);
 	}
+
+	return 0;
 }
 
 static void rtl8367_shutdown(struct platform_device *pdev)
@@ -1800,20 +1807,25 @@ static void rtl8367_shutdown(struct platform_device *pdev)
 		rtl8367_reset_chip(smi);
 }
 
+#ifdef CONFIG_OF
 static const struct of_device_id rtl8367_match[] = {
        { .compatible = "realtek,rtl8367" },
        {},
 };
 MODULE_DEVICE_TABLE(of, rtl8367_match);
+#endif
 
 static struct platform_driver rtl8367_driver = {
 	.driver = {
 		.name		= RTL8367_DRIVER_NAME,
-		.of_match_table = rtl8367_match,
+		.owner		= THIS_MODULE,
+#ifdef CONFIG_OF
+		.of_match_table = of_match_ptr(rtl8367_match),
+#endif
 	},
-	.probe	  = rtl8367_probe,
-	.remove	  = rtl8367_remove,
-	.shutdown = rtl8367_shutdown,
+	.probe		= rtl8367_probe,
+	.remove		= rtl8367_remove,
+	.shutdown	= rtl8367_shutdown,
 };
 
 static int __init rtl8367_module_init(void)

@@ -7,7 +7,8 @@
 	model = "Beeline SmartBox Flash";
 
 	leds {
-		led-2 {
+		led-0 {
+			label = "blue:wan";
 			color = <LED_COLOR_ID_BLUE>;
 			function = LED_FUNCTION_WAN;
 			gpios = <&gpio 14 GPIO_ACTIVE_LOW>;

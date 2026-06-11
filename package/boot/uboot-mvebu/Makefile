@@ -8,10 +8,10 @@
 include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 
-PKG_VERSION:=2025.10
-PKG_RELEASE:=1
+PKG_VERSION:=2022.07
+PKG_RELEASE:=$(AUTORELEASE)
 
-PKG_HASH:=b4f032848e56cc8f213ad59f9132c084dbbb632bc29176d024e58220e0efdf4a
+PKG_HASH:=92b08eb49c24da14c1adbf70a71ae8f37cc53eeb4230e859ad8b6733d13dcf5e
 
 include $(INCLUDE_DIR)/u-boot.mk
 include $(INCLUDE_DIR)/package.mk
@@ -22,25 +22,18 @@ define U-Boot/Default
   HIDDEN:=1
 endef
 
-define U-Boot/mox
-  NAME:=CZ.NIC Turris Mox
-  BUILD_DEVICES:=cznic_turris-mox
-  BUILD_SUBTARGET:=cortexa53
-  UBOOT_CONFIG:=turris_mox
-endef
-
 define U-Boot/clearfog
   NAME:=SolidRun ClearFog A1
   BUILD_DEVICES:=solidrun_clearfog-base-a1 solidrun_clearfog-pro-a1
   BUILD_SUBTARGET:=cortexa9
-  UBOOT_IMAGE:=u-boot-with-spl.kwb
+  UBOOT_IMAGE:=u-boot-spl.kwb
 endef
 
 define U-Boot/helios4
   NAME:=Kobol Helios 4
   BUILD_DEVICES:=kobol_helios4
   BUILD_SUBTARGET:=cortexa9
-  UBOOT_IMAGE:=u-boot-with-spl.kwb
+  UBOOT_IMAGE:=u-boot-spl.kwb
 endef
 
 define U-Boot/omnia
@@ -48,7 +41,7 @@ define U-Boot/omnia
   BUILD_DEVICES:=cznic_turris-omnia
   BUILD_SUBTARGET:=cortexa9
   UBOOT_CONFIG:=turris_omnia
-  UBOOT_IMAGE:=u-boot-with-spl.kwb
+  UBOOT_IMAGE:=u-boot-spl.kwb
 endef
 
 define U-Boot/espressobin
@@ -62,31 +55,12 @@ define U-Boot/uDPU
   BUILD_SUBTARGET:=cortexa53
 endef
 
-define U-Boot/eDPU
-  NAME:=Methode eDPU
-  BUILD_SUBTARGET:=cortexa53
-endef
-
-define U-Boot/rb5009
-  NAME:=MikroTik RB5009
-  BUILD_SUBTARGET:=cortexa72
-  BUILD_DEVICES:=mikrotik_rb5009
-  UBOOT_CONFIG:=mvebu_rb5009
-  UBOOT_IMAGE:=u-boot.elf
-endef
-
 UBOOT_TARGETS:= \
-	mox \
 	clearfog \
 	helios4 \
 	omnia \
 	espressobin \
-	uDPU \
-	eDPU \
-	rb5009
-
-UBOOT_CUSTOMIZE_CONFIG := \
-	--disable TOOLS_MKEFICAPSULE
+	uDPU
 
 define Package/u-boot/install
 	$(if $(findstring cortexa53,$(BUILD_SUBTARGET)),,$(Package/u-boot/install/default))

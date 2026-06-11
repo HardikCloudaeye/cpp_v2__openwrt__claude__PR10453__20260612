@@ -1,7 +1,6 @@
 #include "vr9.dtsi"
 
 #include <dt-bindings/input/input.h>
-#include <dt-bindings/leds/common.h>
 #include <dt-bindings/mips/lantiq_rcu_gphy.h>
 
 / {
@@ -47,21 +46,20 @@
 
 		/* power-* is a bicolour led */
 		power_green: power_green {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:power";
 			gpios = <&gpio 17 GPIO_ACTIVE_HIGH>;
 			default-state = "keep";
 		};
 
 		power_red: power_red {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_RED>;
+			label = "red:power";
 			gpios = <&gpio 18 GPIO_ACTIVE_HIGH>;
 		};
 	};
 
 	gpio_export {
 		compatible = "gpio-export";
+		#size-cells = <0>;
 
 		power_led_blink {
 			gpio-export,name = "power_led_blink";
@@ -69,11 +67,6 @@
 			gpios = <&gpio 16 GPIO_ACTIVE_LOW>;
 		};
 	};
-};
-
-&eth0 {
-	nvmem-cells = <&macaddr_uboot_ethaddr 0>;
-	nvmem-cell-names = "mac-address";
 };
 
 &gphy0 {
@@ -129,14 +122,6 @@
 			partition@30000 {
 				label = "u-boot-env";
 				reg = <0x30000 0x10000>;
-
-				nvmem-layout {
-					compatible = "u-boot,env";
-
-					macaddr_uboot_ethaddr: ethaddr {
-						#nvmem-cell-cells = <1>;
-					};
-				};
 			};
 
 			partition@40000 {

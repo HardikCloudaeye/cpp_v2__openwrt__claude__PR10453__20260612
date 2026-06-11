@@ -28,6 +28,7 @@
 
 	gpio_export {
 		compatible = "gpio-export";
+		#size-cells = <0>;
 
 		switch {
 			gpio-export,name = "switch";
@@ -44,12 +45,12 @@
 		regulator-min-microvolt = <5000000>;
 		regulator-max-microvolt = <5000000>;
 
-		gpios = <&gpio 29 GPIO_ACTIVE_HIGH>;
+		gpio = <&gpio 29 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 	};
 };
 
-&stp0 {
+&gpios {
 	status = "okay";
 };
 
@@ -98,7 +99,7 @@
 
 &pci0 {
 	status = "okay";
-	reset-gpios = <&gpio 21 GPIO_ACTIVE_LOW>;
+	gpio-reset = <&gpio 21 GPIO_ACTIVE_HIGH>;
 };
 
 &usb_phy {

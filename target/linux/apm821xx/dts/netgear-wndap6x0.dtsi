@@ -48,30 +48,9 @@
 
 			partition@100000 {
 				label = "u-boot-env";
-				reg = <0x00100000 0x0004000>;
+				reg = <0x00100000 0x00010000>;
 				read-only;
-
-				nvmem-layout {
-					compatible = "u-boot,env";
-
-					ethaddr {
-					};
-
-					bootcmd {
-					};
-
-					serno {
-					};
-
-					ProductID {
-					};
-
-					HardwareVer {
-					};
-				};
 			};
-
-			/* 0x104000 - 0x10ffff free */
 
 			partition@110000 {
 				label = "firmware";
@@ -227,7 +206,8 @@
 
 	rtl8367b {
 		compatible = "realtek,rtl8367b";
-		realtek,extif = <5 1 2 1 1 1 1 1 1 2>;
+		cpu_port = <5>;
+		realtek,extif0 = <1 2 1 1 1 1 1 1 2>;
 		mii-bus = <&mdio0>;
 	};
 };

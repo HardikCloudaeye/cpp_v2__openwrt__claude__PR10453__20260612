@@ -4,7 +4,6 @@
 
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/input/input.h>
-#include <dt-bindings/leds/common.h>
 
 / {
 	compatible = "netgear,pr2000", "ralink,mt7620n-soc";
@@ -29,8 +28,7 @@
 		};
 
 		usb {
-			function = LED_FUNCTION_USB;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:usb";
 			gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
 			trigger-sources = <&ohci_port1>, <&ehci_port1>;
 			linux,default-trigger = "usbport";
@@ -105,36 +103,16 @@
 				reg = <0x40000 0xf20000>;
 			};
 
-			partition@f60000 {
+			factory: partition@f60000 {
 				label = "factory";
 				reg = <0xf60000 0x10000>;
 				read-only;
-
-				nvmem-layout {
-					compatible = "fixed-layout";
-					#address-cells = <1>;
-					#size-cells = <1>;
-
-					eeprom_factory_0: eeprom@0 {
-						reg = <0x0 0x200>;
-					};
-				};
 			};
 
-			partition@f70000 {
+			board_data: partition@f70000 {
 				label = "board_data";
 				reg = <0xf70000 0x10000>;
 				read-only;
-
-				nvmem-layout {
-					compatible = "fixed-layout";
-					#address-cells = <1>;
-					#size-cells = <1>;
-
-					macaddr_board_data_b0: macaddr@b0 {
-						reg = <0xb0 0x6>;
-					};
-				};
 			};
 
 			partition@f80000 {
@@ -188,9 +166,8 @@
 };
 
 &ethernet {
+	mtd-mac-address = <&board_data 0xb0>;
 	mediatek,portmap = "wllll";
-	nvmem-cells = <&macaddr_board_data_b0>;
-	nvmem-cell-names = "mac-address";
 };
 
 &ehci {
@@ -202,8 +179,8 @@
 };
 
 &wmac {
-	nvmem-cells = <&eeprom_factory_0>, <&macaddr_board_data_b0>;
-	nvmem-cell-names = "eeprom", "mac-address";
+	ralink,mtd-eeprom = <&factory 0x0>;
+	mtd-mac-address = <&board_data 0xb0>;
 };
 
 &state_default {

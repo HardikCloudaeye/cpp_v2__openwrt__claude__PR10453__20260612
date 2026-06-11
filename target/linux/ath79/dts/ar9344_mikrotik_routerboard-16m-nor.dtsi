@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later OR MIT
 
+#include "ar9344.dtsi"
+
 &spi {
 	status = "okay";
 
@@ -52,4 +54,10 @@
 			};
 		};
 	};
+};
+
+&wmac {
+	status = "okay";
+
+	qca,no-eeprom;
 };

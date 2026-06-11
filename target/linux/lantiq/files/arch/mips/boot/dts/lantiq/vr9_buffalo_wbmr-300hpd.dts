@@ -1,7 +1,6 @@
 #include "vr9.dtsi"
 
 #include <dt-bindings/input/input.h>
-#include <dt-bindings/leds/common.h>
 #include <dt-bindings/mips/lantiq_rcu_gphy.h>
 
 / {
@@ -105,8 +104,7 @@
 		};
 
 		wan: wan {
-			function = LED_FUNCTION_WAN;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:wan";
 			gpios = <&gpio 12 GPIO_ACTIVE_HIGH>;
 		};
 
@@ -136,8 +134,7 @@
 		};
 
 		power_g: power_g {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:power";
 			gpios = <&gpio 49 GPIO_ACTIVE_HIGH>;
 		};
 	};
@@ -150,19 +147,9 @@
 		regulator-min-microvolt = <5000000>;
 		regulator-max-microvolt = <5000000>;
 
-		gpios = <&gpio 33 GPIO_ACTIVE_HIGH>;
+		gpio = <&gpio 33 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 	};
-};
-
-&eth0 {
-	nvmem-cells = <&macaddr_uboot_ethaddr 0>;
-	nvmem-cell-names = "mac-address";
-};
-
-&ppe {
-	nvmem-cells = <&macaddr_uboot_ethaddr 1>;
-	nvmem-cell-names = "mac-address";
 };
 
 &gphy0 {
@@ -277,14 +264,6 @@
 			partition@ff0000 {
 				reg = <0xff0000 0x2000>;
 				label = "u-boot-env";
-
-				nvmem-layout {
-					compatible = "u-boot,env";
-
-					macaddr_uboot_ethaddr: ethaddr {
-						#nvmem-cell-cells = <1>;
-					};
-				};
 			};
 
 			partition@ff3000 {

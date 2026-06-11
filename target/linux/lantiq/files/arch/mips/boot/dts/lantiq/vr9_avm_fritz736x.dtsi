@@ -3,7 +3,6 @@
 #include "vr9.dtsi"
 
 #include <dt-bindings/input/input.h>
-#include <dt-bindings/leds/common.h>
 #include <dt-bindings/mips/lantiq_rcu_gphy.h>
 
 / {
@@ -49,45 +48,33 @@
 		compatible = "gpio-leds";
 
 		led_power_green: power_green {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:power";
 			gpios = <&gpio 32 GPIO_ACTIVE_LOW>;
 			default-state = "keep";
 		};
 
-		fon {
-			function = "fon";
-			color = <LED_COLOR_ID_GREEN>;
-			gpios = <&gpio 38 GPIO_ACTIVE_LOW>;
-		};
-
 		led_power_red: power_red {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_RED>;
+			label = "red:power";
 			gpios = <&gpio 33 GPIO_ACTIVE_LOW>;
 		};
 
 		led_info_green: info_green {
-			function = "info";
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:info";
 			gpios = <&gpio 47 GPIO_ACTIVE_LOW>;
 		};
 
 		led_wifi: wifi {
-			function = LED_FUNCTION_WLAN;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:wlan";
 			gpios = <&gpio 36 GPIO_ACTIVE_LOW>;
 		};
 
 		info_red {
-			function = "info";
-			color = <LED_COLOR_ID_RED>;
+			label = "red:info";
 			gpios = <&gpio 34 GPIO_ACTIVE_LOW>;
 		};
 
 		dect {
-			function = "dect";
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:dect";
 			gpios = <&gpio 35 GPIO_ACTIVE_LOW>;
 		};
 	};
@@ -156,7 +143,6 @@
 
 &pcie0 {
 	status = "okay";
-	gpio-reset = <&gpio 21 GPIO_ACTIVE_LOW>;
 
 	pcie@0 {
 		reg = <0 0 0 0 0>;
@@ -165,8 +151,10 @@
 		#address-cells = <2>;
 		device_type = "pci";
 
-		wifi: wifi@0,0 {
+		wifi@168c,002e {
+			compatible = "pci168c,002e";
 			reg = <0 0 0 0 0>;
+			qca,no-eeprom; /* load from ath9k-eeprom-pci-0000:01:00.0.bin */
 		};
 	};
 };

@@ -11,16 +11,13 @@ PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL=$(PROJECT_GIT)/project/iwinfo.git
-PKG_SOURCE_DATE:=2026-01-14
-PKG_SOURCE_VERSION:=f5dd57a84cc31a403a1383dd14944fa2e2b5824a
-PKG_MIRROR_HASH:=a9ed29ea9f222d222fc554238e9c79675e1784293685198f759785da9940571f
+PKG_SOURCE_DATE:=2022-10-14
+PKG_SOURCE_VERSION:=0496c722f1d798789d9280d9e357f87b920349eb
+PKG_MIRROR_HASH:=6dcbb79b3ebcad3f013a162ee1b18535a05afe9be9bf578cf62d9cf0b210f9df
 PKG_MAINTAINER:=Jo-Philipp Wich <jo@mein.io>
 PKG_LICENSE:=GPL-2.0
 
-PKG_BUILD_FLAGS:=no-lto
-PKG_CONFIG_DEPENDS:=CONFIG_WIFI_SCRIPTS_UCODE
-
-IWINFO_ABI_VERSION:=20230701
+IWINFO_ABI_VERSION:=20210430
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -63,7 +60,7 @@ define Package/iwinfo
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=Generalized Wireless Information utility
-  DEPENDS:=+@!WIFI_SCRIPTS_UCODE:libiwinfo
+  DEPENDS:=+libiwinfo
 endef
 
 define Package/iwinfo/description
@@ -111,16 +108,10 @@ define Package/libiwinfo-data/install
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/devices.txt $(1)/usr/share/libiwinfo/devices.txt
 endef
 
-ifdef CONFIG_WIFI_SCRIPTS_UCODE
-  define Package/iwinfo/install
-	:
-  endef
-else
-  define Package/iwinfo/install
+define Package/iwinfo/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/iwinfo $(1)/usr/bin/iwinfo
-  endef
-endif
+endef
 
 $(eval $(call BuildPackage,libiwinfo))
 $(eval $(call BuildPackage,libiwinfo-lua))
