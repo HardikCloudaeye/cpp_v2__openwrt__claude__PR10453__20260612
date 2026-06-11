@@ -4,7 +4,6 @@
 
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/input/input.h>
-#include <dt-bindings/leds/common.h>
 
 / {
 	model = "D-Link DIR-615 E4";
@@ -41,20 +40,17 @@
 		pinctrl-0 = <&switch_led_pins>;
 
 		led_power_green: power_green {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:power";
 			gpios = <&gpio 6 GPIO_ACTIVE_HIGH>;
 		};
 
 		led_power_amber: power_amber {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_AMBER>;
+			label = "amber:power";
 			gpios = <&gpio 1 GPIO_ACTIVE_HIGH>;
 		};
 
 		wps {
-			function = LED_FUNCTION_WPS;
-			color = <LED_COLOR_ID_BLUE>;
+			label = "blue:wps";
 			gpios = <&gpio 0 GPIO_ACTIVE_LOW>;
 		};
 
@@ -79,15 +75,23 @@
 		};
 
 		wan_amber {
-			function = LED_FUNCTION_WAN;
-			color = <LED_COLOR_ID_AMBER>;
+			label = "amber:wan";
 			gpios = <&gpio 7 GPIO_ACTIVE_HIGH>;
 		};
 
 		wan_green {
-			function = LED_FUNCTION_WAN;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:wan";
 			gpios = <&gpio 17 GPIO_ACTIVE_LOW>;
+		};
+	};
+
+	ath9k-leds {
+		compatible = "gpio-leds";
+
+		wlan {
+			label = "green:wlan";
+			gpios = <&ath9k 1 GPIO_ACTIVE_LOW>;
+			linux,default-trigger = "phy0tpt";
 		};
 	};
 };
@@ -127,16 +131,6 @@
 				reg = <0x3f0000 0x10000>;
 				label = "art";
 				read-only;
-
-				nvmem-layout {
-					compatible = "fixed-layout";
-					#address-cells = <1>;
-					#size-cells = <1>;
-
-					cal_art_1000: calibration@1000 {
-						reg = <0x1000 0x3d8>;
-					};
-				};
 			};
 		};
 	};
@@ -149,16 +143,12 @@
 &pcie {
 	status = "okay";
 
-	wifi@0,0 {
-		compatible = "pci168c,002e";
+	ath9k: wifi@0,0 {
+		compatible = "pci168c,002b";
 		reg = <0x0000 0 0 0 0>;
-		nvmem-cells = <&cal_art_1000>;
-		nvmem-cell-names = "calibration";
-
-		led {
-			led-sources = <1>;
-			led-actice-low;
-		};
+		qca,no-eeprom;
+		#gpio-cells = <2>;
+		gpio-controller;
 	};
 };
 

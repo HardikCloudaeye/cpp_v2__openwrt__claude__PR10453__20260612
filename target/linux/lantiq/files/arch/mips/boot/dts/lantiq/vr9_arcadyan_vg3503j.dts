@@ -1,7 +1,6 @@
 #include "vr9.dtsi"
 
 #include <dt-bindings/input/input.h>
-#include <dt-bindings/leds/common.h>
 #include <dt-bindings/mips/lantiq_rcu_gphy.h>
 
 / {
@@ -40,8 +39,7 @@
 		compatible = "gpio-leds";
 
 		power_red: power2 {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_RED>;
+			label = "red:power";
 			gpios = <&gpio 14 GPIO_ACTIVE_LOW>;
 		};
 		dsl: dsl {
@@ -49,22 +47,11 @@
 			gpios = <&gpio 19 GPIO_ACTIVE_LOW>;
 		};
 		power_green: power {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_GREEN>;
+			label = "green:power";
 			gpios = <&gpio 28 GPIO_ACTIVE_LOW>;
 			default-state = "keep";
 		};
 	};
-};
-
-&eth0 {
-	nvmem-cells = <&macaddr_uboot_ethaddr 0>;
-	nvmem-cell-names = "mac-address";
-};
-
-&ppe {
-	nvmem-cells = <&macaddr_uboot_ethaddr 1>;
-	nvmem-cell-names = "mac-address";
 };
 
 &gphy0 {
@@ -84,47 +71,17 @@
 &gswip_mdio {
 	phy11: ethernet-phy@11 {
 		reg = <0x11>;
-
-		leds {
-			#address-cells = <1>;
-			#size-cells = <0>;
-
-			led@1 {
-				reg = <1>;
-				color = <LED_COLOR_ID_GREEN>;
-				function = LED_FUNCTION_LAN;
-
-			};
-
-			led@2 {
-				reg = <2>;
-				color = <LED_COLOR_ID_AMBER>;
-				function = LED_FUNCTION_LAN;
-
-			};
-		};
+		lantiq,led1h = <0x70>;
+		lantiq,led1l = <0x00>;
+		lantiq,led2h = <0x00>;
+		lantiq,led2l = <0x03>;
 	};
 	phy13: ethernet-phy@13 {
 		reg = <0x13>;
-
-		leds {
-			#address-cells = <1>;
-			#size-cells = <0>;
-
-			led@1 {
-				reg = <1>;
-				color = <LED_COLOR_ID_GREEN>;
-				function = LED_FUNCTION_LAN;
-
-			};
-
-			led@2 {
-				reg = <2>;
-				color = <LED_COLOR_ID_AMBER>;
-				function = LED_FUNCTION_LAN;
-
-			};
-		};
+		lantiq,led1h = <0x70>;
+		lantiq,led1l = <0x00>;
+		lantiq,led2h = <0x00>;
+		lantiq,led2l = <0x03>;
 	};
 };
 
@@ -167,14 +124,6 @@
 			partition@7f0000 {
 				label = "u-boot-env";
 				reg = <0x7f0000 0x10000>;
-
-				nvmem-layout {
-					compatible = "u-boot,env";
-
-					macaddr_uboot_ethaddr: ethaddr {
-						#nvmem-cell-cells = <1>;
-					};
-				};
 			};
 		};
 	};

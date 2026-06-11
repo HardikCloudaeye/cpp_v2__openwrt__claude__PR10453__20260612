@@ -7,15 +7,17 @@
 
 &gmac1 {
 	status = "okay";
-	openwrt,netdev-name = "eth0";
+	label = "eth0";
 	phy-handle = <&ethphy0>;
 
-	nvmem-cells = <&macaddr_factory_22 0>;
+	nvmem-cells = <&macaddr_factory_22>;
 	nvmem-cell-names = "mac-address";
 };
 
-&ethphy0 {
-	/delete-property/ interrupts;
+&mdio {
+	ethphy0: ethernet-phy@0 {
+		reg = <0>;
+	};
 };
 
 &switch0 {

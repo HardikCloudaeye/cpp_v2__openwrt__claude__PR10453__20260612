@@ -13,12 +13,8 @@ platform_do_upgrade() {
 	local board=$(board_name)
 
 	case "$board" in
-	hpe,msm460|\
 	ocedo,panda|\
-	sophos,red-15w-rev1|\
-	watchguard,firebox-t10|\
-	watchguard,firebox-t15|\
-	watchguard,xtm330)
+	sophos,red-15w-rev1)
 		nand_do_upgrade "$1"
 		;;
 	*)

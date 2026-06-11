@@ -160,6 +160,7 @@
 
 			phy0: port8@8 {
 				reg = <8>;
+				label = "cpu";
 				ethernet = <&eth0>;
 
 				fixed-link {
@@ -184,5 +185,15 @@
 	fixed-link {
 		speed = <1000>;
 		full-duplex;
+	};
+};
+
+&art {
+	compatible = "nvmem-cells";
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	macaddr_art_0: macaddr@0 {
+		reg = <0x0 0x6>;
 	};
 };

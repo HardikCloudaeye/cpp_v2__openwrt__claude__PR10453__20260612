@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later OR MIT
 
-#include <dt-bindings/leds/common.h>
-
 #include "mt7628an_kroks.dtsi"
 
 / {
@@ -10,8 +8,7 @@
 
 	leds {
 		status {
-			function = LED_FUNCTION_STATUS;
-			color = <LED_COLOR_ID_RED>;
+			label = "red:status";
 		};
 
 		wifi {
@@ -21,6 +18,7 @@
 
 	gpio_export {
 		compatible = "gpio-export";
+		#size-cells = <0>;
 
 		modem1power {
 			gpio-export,name = "modem1power";

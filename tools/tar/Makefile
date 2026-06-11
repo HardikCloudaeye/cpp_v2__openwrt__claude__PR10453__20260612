@@ -8,11 +8,11 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tar
 PKG_CPE_ID:=cpe:/a:gnu:tar
-PKG_VERSION:=1.35
+PKG_VERSION:=1.34
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/tar
-PKG_HASH:=14d55e32063ea9526e057fbf35fcabd53378e769787eff7919c3755b02d2b57e
+PKG_HASH:=63bebd26879c5e1eea4352f0d03c991f966aeb3ddeb3c7445c902568d5411d28
 
 HOST_BUILD_PARALLEL:=1
 
@@ -27,9 +27,5 @@ HOST_CONFIGURE_ARGS += \
 	--without-xattrs \
 	--disable-acl \
 	--disable-nls
-
-define Host/Uninstall
-	-$(call Host/Compile/Default,uninstall)
-endef
 
 $(eval $(call HostBuild))

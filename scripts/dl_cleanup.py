@@ -100,7 +100,6 @@ extensions = (
     ".tar.gz",
     ".tar.bz2",
     ".tar.xz",
-    ".tar.zst",
     ".orig.tar.gz",
     ".orig.tar.bz2",
     ".orig.tar.xz",
@@ -225,7 +224,7 @@ def main(argv):
     try:
         (opts, args) = getopt.getopt(
             argv[1:],
-            "hdBw:D:b:",
+            "hdBwDb:",
             [
                 "help",
                 "dry-run",
@@ -269,15 +268,12 @@ def main(argv):
         if o in ("-b", "--build-dir"):
             builddir = v
 
-    if args:
-        directory = args[0]
-
     if not os.path.exists(directory):
-        print("Can't find download directory", directory)
+        print("Can't find dl path", directory)
         return 1
 
     if not os.path.exists(builddir):
-        print("Can't find build directory", builddir)
+        print("Can't find dl path", builddir)
         return 1
 
     # Create a directory listing and parse the file names.

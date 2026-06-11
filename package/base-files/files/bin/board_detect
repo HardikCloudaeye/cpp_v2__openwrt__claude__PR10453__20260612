@@ -1,22 +1,19 @@
 #!/bin/sh
 
-REAL_CFG=$1
+CFG="${1:-/etc/board.json}"
 
-[ -n "$REAL_CFG" ] || REAL_CFG=/etc/board.json
-
-if [ -d "/etc/board.d/" ] && [ ! -s "$REAL_CFG" ]; then
-	# Use temp file to prevent incomplete file on power-cut, CFG is used by the sourced script to read/write the file
-	CFG="$(dirname "$REAL_CFG")/.$(basename "$REAL_CFG").tmp"
-	rm -f "$CFG" || exit
-	for a in $(ls /etc/board.d/*); do
-		[ -s "$a" ] || continue
-		(. "$a")
+if [ ! -s "${CFG}" ]; then
+	for _script in '/etc/board.d/'*; do
+		if [ ! -s "${_script}" ]; then
+			continue
+		fi
+		# shellcheck source=/dev/null disable=SC2091  # Can't use eval
+		$(. "${_script}")
 	done
 fi
 
-if [ -s "$CFG" ]; then
-	mv "$CFG" "$REAL_CFG" || exit
-else
-	rm -f "$CFG"
-	exit 1
+if [ ! -s "${CFG}" ]; then
+	return 1
 fi
+
+return 0

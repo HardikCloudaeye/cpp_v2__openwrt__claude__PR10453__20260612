@@ -49,29 +49,20 @@ define Build/fullimage
 	rm $@.tmp
 endef
 
-define Build/loader-common
+define Build/loader-okli-compile
 	rm -rf $@.src
 	$(MAKE) -C lzma-loader \
 		PKG_BUILD_DIR="$@.src" \
 		TARGET_DIR="$(dir $@)" LOADER_NAME="$(notdir $@)" \
-		BOARD="$(BOARDNAME)" PLATFORM="lantiq" \
+		PLATFORM="lantiq" \
 		LZMA_TEXT_START=0x82000000 \
 		LOADADDR=0x80002000 \
-		$(1) compile loader.bin
-	mv "$@.bin" "$@"
-	rm -rf $@.src
-endef
-
-define Build/loader-kernel
-	$(call Build/loader-common,LOADER_DATA="$@")
-endef
-
-define Build/loader-okli-compile
-	$(call Build/loader-common, \
 		FLASH_START=0x10000000 \
 		FLASH_OFFS=$(LOADER_FLASH_OFFS) \
 		FLASH_MAX=0x0 \
-	)
+		$(1) compile loader.bin
+	mv "$@.bin" "$@"
+	rm -rf $@.src
 endef
 
 define Build/prepend-loader-okli
@@ -160,12 +151,6 @@ endif
 ifeq ($(SUBTARGET),xway)
 include danube.mk
 include ar9.mk
-endif
-
-ifeq ($(SUBTARGET),xrx200_legacy)
-DEFAULT_SOC := vr9
-include tp-link_legacy.mk
-include vr9_legacy.mk
 endif
 
 ifeq ($(SUBTARGET),xrx200)

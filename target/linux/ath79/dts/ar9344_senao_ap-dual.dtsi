@@ -25,6 +25,16 @@
 			linux,code = <KEY_RESTART>;
 		};
 	};
+
+	ath9k-leds {
+		compatible = "gpio-leds";
+
+		wifi2g {
+			label = "blue:wifi2g";
+			gpios = <&ath9k 0 GPIO_ACTIVE_LOW>;
+			linux,default-trigger = "phy1tpt";
+		};
+	};
 };
 
 &mdio0 {
@@ -49,15 +59,13 @@
 &pcie {
 	status = "okay";
 
-	wifi@0,0 {
+	ath9k: wifi@0,0,0 {
 		compatible = "pci168c,0030";
 		reg = <0x0 0 0 0 0>;
 		ieee80211-freq-limit = <2402000 2482000>;
-
-		led {
-			led-sources = <0>;
-			led-active-low;
-		};
+		qca,no-eeprom;
+		#gpio-cells = <2>;
+		gpio-controller;
 	};
 };
 
@@ -65,4 +73,6 @@
 	status = "okay";
 
 	ieee80211-freq-limit = <4900000 5990000>;
+
+	mtd-cal-data = <&art 0x1000>;
 };
